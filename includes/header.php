@@ -7,11 +7,18 @@ if (session_status() === PHP_SESSION_NONE) {
 // Ensure the header has DB access to check the cart
 require_once(__DIR__ . '/db_connect.php');
 
-// 2. Fetch the cart count from the Database (ONLY if they are logged in)
 $cart_count = 0;
+$mini_cart_items = [];
+$subtotal = 0;
+
+// 2. Fetch the cart count AND items from the Database (ONLY if logged in)
 if (isset($_SESSION['user_id']) && $_SESSION['role'] === 'customer') {
-    $user_id = $_SESSION['user_id'];
-    $stmt = $conn->prepare("SELECT SUM(quantity) as total FROM cart_items WHERE user_id = ?");
+    
+    // We keep this as user_id because that's what your login script saves it as in the session
+    $user_id = $_SESSION['user_id']; 
+    
+    // Get total item count (FIXED: Changed WHERE user_id to WHERE customer_id)
+    $stmt = $conn->prepare("SELECT SUM(quantity) as total FROM cart_items WHERE customer_id = ?");
     $stmt->bind_param("i", $user_id);
     $stmt->execute();
     $result = $stmt->get_result();
@@ -19,8 +26,28 @@ if (isset($_SESSION['user_id']) && $_SESSION['role'] === 'customer') {
         $cart_count = $row['total'] ?? 0;
     }
     $stmt->close();
+
+    // Get the actual product details for the dropdown (FIXED: Changed WHERE c.user_id to c.customer_id)
+    if ($cart_count > 0) {
+        $cart_query = $conn->prepare("
+            SELECT c.product_id, c.quantity, p.name, p.price, p.image_url 
+            FROM cart_items c 
+            JOIN products p ON c.product_id = p.id 
+            WHERE c.customer_id = ?
+        ");
+        $cart_query->bind_param("i", $user_id);
+        $cart_query->execute();
+        $mc_res = $cart_query->get_result();
+        while($mc_row = $mc_res->fetch_assoc()) {
+            $mini_cart_items[] = $mc_row;
+            $subtotal += ($mc_row['price'] * $mc_row['quantity']);
+        }
+        $cart_query->close();
+    }
 }
 ?>
+
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -67,21 +94,18 @@ if (isset($_SESSION['user_id']) && $_SESSION['role'] === 'customer') {
                         </a>
 
                         <div class="cart-dropdown-menu shadow-lg bg-white rounded border-0 p-0" style="width: 320px; max-height: 450px; overflow-y: auto;">
-                            <?php if (!empty($_SESSION['cart'])): ?>
+                            <?php if (!empty($mini_cart_items)): ?>
                                 <div class="p-3 border-bottom bg-light d-flex justify-content-between align-items-center sticky-top">
                                     <span class="fw-bold small text-uppercase tracking-wide">Your Bag</span>
                                     <span class="badge bg-dark rounded-pill cart-total-badge"><?php echo $cart_count; ?></span>
                                 </div>
                                 
                                 <div class="cart-items p-3">
-                                    <?php 
-                                    $subtotal = 0;
-                                    foreach($_SESSION['cart'] as $id => $item): 
+                                    <?php foreach($mini_cart_items as $item): 
                                         $item_total = $item['price'] * $item['quantity'];
-                                        $subtotal += $item_total;
                                     ?>
-                                        <div class="d-flex align-items-center mb-3 cart-item-row" data-id="<?php echo $id; ?>">
-                                            <img src="assets/img/<?php echo htmlspecialchars($item['image']); ?>" style="width: 50px; height: 50px; object-fit: cover;" class="rounded border">
+                                        <div class="d-flex align-items-center mb-3 cart-item-row" data-id="<?php echo $item['product_id']; ?>">
+                                            <img src="assets/img/<?php echo htmlspecialchars($item['image_url']); ?>" style="width: 50px; height: 50px; object-fit: cover;" class="rounded border">
                                             <div class="ms-3 flex-grow-1">
                                                 <h6 class="mb-0 small fw-bold text-truncate" style="max-width: 140px; font-family: 'Cinzel', serif;"><?php echo htmlspecialchars($item['name']); ?></h6>
                                                 

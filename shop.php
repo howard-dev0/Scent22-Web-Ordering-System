@@ -488,7 +488,7 @@ if ($current_sort === 'recommended') {
                     })
                     .catch(error => {
                         console.error('Cart Error:', error);
-                        showToast('A network error occurred.', 'error');
+                        showToast(error, 'error');
                     })
                     .finally(() => {
                         submitBtn.innerText = originalText;

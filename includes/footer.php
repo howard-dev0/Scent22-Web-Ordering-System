@@ -60,11 +60,10 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="assets/js/app.js"></script>
+
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    
-    // Function to send AJAX to cart.php
-    function updateCartAJAX(action, productId, newQty) {
+    // 1. Make the function globally available for cart.php
+    window.updateCartAJAX = function(action, productId, newQty) {
         const formData = new FormData();
         formData.append('action', action);
         formData.append('product_id', productId);
@@ -74,66 +73,60 @@ document.addEventListener('DOMContentLoaded', function() {
         .then(response => response.json())
         .then(data => {
             if (data.status === 'success') {
-                
-                // 1. Update the Global Badge
                 const badge = document.getElementById('cart-badge');
                 if (badge) {
                     badge.innerText = data.total_items;
                     badge.style.display = data.total_items > 0 ? 'inline-block' : 'none';
                 }
                 
-                // 2. Instantly refresh the Dropdown HTML
                 const dropdown = document.querySelector('.cart-dropdown-menu');
                 if (dropdown && data.dropdown_html) {
                     dropdown.innerHTML = data.dropdown_html;
                 }
 
-                // 3. If they are on the actual cart.php page and empty it, reload the page
                 if (data.total_items === 0 && window.location.pathname.includes('cart.php')) {
-                    location.reload(); 
+                    location.reload();
                 }
-
             } else {
-                alert(data.message); // Show stock limit errors
+                alert(data.message);
             }
         })
         .catch(error => console.error("Cart Update Error:", error));
-    }
+    };
 
-    // Attach listener to the whole dropdown to catch dynamic clicks
-    // Notice we use "document" instead of the dropdown directly, so it catches freshly injected HTML too
-    document.addEventListener('click', function(e) {
-        
-        // Handle + / - Buttons
-        const updateBtn = e.target.closest('.update-qty-btn');
-        if (updateBtn) {
-            e.preventDefault();
-            e.stopPropagation(); // Keep dropdown open
+    // 2. Attach DOM listeners
+    document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('click', function(e) {
             
-            const row = updateBtn.closest('.cart-item-row');
-            if(row) {
-                const productId = row.getAttribute('data-id');
-                const currentQty = parseInt(row.querySelector('.item-qty-input').value);
-                const change = parseInt(updateBtn.getAttribute('data-change'));
+            const updateBtn = e.target.closest('.update-qty-btn');
+            if (updateBtn) {
+                e.preventDefault();
+                e.stopPropagation(); 
                 
-                updateCartAJAX('update', productId, currentQty + change);
+                const row = updateBtn.closest('.cart-item-row');
+                if(row) {
+                    const productId = row.getAttribute('data-id');
+                    const currentQty = parseInt(row.querySelector('.item-qty-input').value);
+                    const change = parseInt(updateBtn.getAttribute('data-change'));
+                    
+                    window.updateCartAJAX('update', productId, currentQty + change);
+                }
             }
-        }
 
-        // Handle Remove Trash Can
-        const removeBtn = e.target.closest('.remove-item-btn');
-        if (removeBtn) {
-            e.preventDefault();
-            e.stopPropagation(); // Keep dropdown open
-            
-            const row = removeBtn.closest('.cart-item-row');
-            if(row) {
-                const productId = row.getAttribute('data-id');
-                updateCartAJAX('remove', productId, null);
+            const removeBtn = e.target.closest('.remove-item-btn');
+            if (removeBtn) {
+                e.preventDefault();
+                e.stopPropagation(); 
+                
+                const row = removeBtn.closest('.cart-item-row');
+                if(row) {
+                    const productId = row.getAttribute('data-id');
+                    window.updateCartAJAX('remove', productId, null);
+                }
             }
-        }
+        });
     });
-});
 </script>
+
 </body>
 </html>

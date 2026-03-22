@@ -3,7 +3,7 @@
 $host = "localhost";
 $username = "root";       // Default XAMPP username
 $password = "";           // Default XAMPP password is blank
-$database = "scent22_db"; // The name of the database we are about to create
+$database = "scent22_db1"; // The name of the database we are about to create
 
 // Create the MySQLi connection
 $conn = new mysqli($host, $username, $password, $database);
