@@ -13,10 +13,10 @@ $subtotal = 0;
 
 // 2. Fetch the cart count AND items from the Database (ONLY if logged in)
 if (isset($_SESSION['user_id']) && $_SESSION['role'] === 'customer') {
-    
+
     // We keep this as user_id because that's what your login script saves it as in the session
-    $user_id = $_SESSION['user_id']; 
-    
+    $user_id = $_SESSION['user_id'];
+
     // Get total item count (FIXED: Changed WHERE user_id to WHERE customer_id)
     $stmt = $conn->prepare("SELECT SUM(quantity) as total FROM cart_items WHERE customer_id = ?");
     $stmt->bind_param("i", $user_id);
@@ -38,7 +38,7 @@ if (isset($_SESSION['user_id']) && $_SESSION['role'] === 'customer') {
         $cart_query->bind_param("i", $user_id);
         $cart_query->execute();
         $mc_res = $cart_query->get_result();
-        while($mc_row = $mc_res->fetch_assoc()) {
+        while ($mc_row = $mc_res->fetch_assoc()) {
             $mini_cart_items[] = $mc_row;
             $subtotal += ($mc_row['price'] * $mc_row['quantity']);
         }
@@ -84,9 +84,13 @@ if (isset($_SESSION['user_id']) && $_SESSION['role'] === 'customer') {
                 </ul>
 
                 <ul class="navbar-nav align-items-center">
-                    
+
                     <li class="nav-item dropdown cart-hover position-relative mx-2">
-                        <a class="nav-link text-dark position-relative d-inline-block" href="cart.php" id="cart-icon" style="padding-right: 15px;">
+                        <a class="nav-link text-dark position-relative d-inline-block"
+                            href="<?php echo isset($_SESSION['user_id']) ? 'cart.php' : 'javascript:void(0)'; ?>"
+                            id="cart-icon"
+                            style="padding-right: 15px;"
+                            <?php echo !isset($_SESSION['user_id']) ? 'data-guest="true"' : ''; ?>>
                             <i class="bi bi-bag fs-5"></i>
                             <span class="badge rounded-pill bg-dark position-absolute top-0 start-100 translate-middle" id="cart-badge" style="font-size: 0.65rem; margin-top: 5px; <?php echo ($cart_count > 0) ? '' : 'display:none;'; ?>">
                                 <?php echo $cart_count; ?>
@@ -99,16 +103,16 @@ if (isset($_SESSION['user_id']) && $_SESSION['role'] === 'customer') {
                                     <span class="fw-bold small text-uppercase tracking-wide">Your Bag</span>
                                     <span class="badge bg-dark rounded-pill cart-total-badge"><?php echo $cart_count; ?></span>
                                 </div>
-                                
+
                                 <div class="cart-items p-3">
-                                    <?php foreach($mini_cart_items as $item): 
+                                    <?php foreach ($mini_cart_items as $item):
                                         $item_total = $item['price'] * $item['quantity'];
                                     ?>
                                         <div class="d-flex align-items-center mb-3 cart-item-row" data-id="<?php echo $item['product_id']; ?>">
                                             <img src="assets/img/<?php echo htmlspecialchars($item['image_url']); ?>" style="width: 50px; height: 50px; object-fit: cover;" class="rounded border">
                                             <div class="ms-3 flex-grow-1">
                                                 <h6 class="mb-0 small fw-bold text-truncate" style="max-width: 140px; font-family: 'Cinzel', serif;"><?php echo htmlspecialchars($item['name']); ?></h6>
-                                                
+
                                                 <div class="d-flex align-items-center mt-2 border rounded" style="width: 85px; height: 28px;">
                                                     <button class="btn btn-sm btn-light px-2 py-0 update-qty-btn border-0" data-change="-1" style="font-size: 0.8rem; height: 100%;">-</button>
                                                     <input type="text" class="form-control form-control-sm text-center border-0 px-0 py-0 item-qty-input fw-bold" value="<?php echo $item['quantity']; ?>" readonly style="background: transparent; height: 100%; font-size: 0.8rem;">
@@ -141,8 +145,8 @@ if (isset($_SESSION['user_id']) && $_SESSION['role'] === 'customer') {
                         </div>
                     </li>
 
-                    <?php 
-                    if (isset($_SESSION['user_id']) && isset($_SESSION['role']) && $_SESSION['role'] === 'customer'): 
+                    <?php
+                    if (isset($_SESSION['user_id']) && isset($_SESSION['role']) && $_SESSION['role'] === 'customer'):
                         $first_name = explode(' ', trim($_SESSION['full_name']))[0];
                     ?>
                         <li class="nav-item dropdown mx-2">
@@ -152,7 +156,9 @@ if (isset($_SESSION['user_id']) && $_SESSION['role'] === 'customer') {
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2 rounded-0" aria-labelledby="userDropdown">
                                 <li><a class="dropdown-item small text-uppercase tracking-wide py-2" href="profile.php">My Account</a></li>
-                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
                                 <li><a class="dropdown-item small text-uppercase tracking-wide text-danger py-2" href="api/auth.php?action=logout">Sign Out</a></li>
                             </ul>
                         </li>

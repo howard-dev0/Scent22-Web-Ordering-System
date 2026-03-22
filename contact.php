@@ -54,9 +54,9 @@
 
                     <h6 class="text-uppercase tracking-wide fw-bold mb-3 border-top pt-4">Follow Our Journey</h6>
                     <div class="d-flex gap-3">
-                        <a href="https://twitter.com/scent22" target="_blank" class="text-dark fs-5 social-hover"><i class="bi bi-twitter-x"></i></a>
-                        <a href="https://www.tiktok.com/@scent22" target="_blank" class="text-dark fs-5 social-hover"><i class="bi bi-tiktok"></i></a>
-                        <a href="https://www.pinterest.com/scent22" target="_blank" class="text-dark fs-5 social-hover"><i class="bi bi-pinterest"></i></a>
+                        <a href="https://x.com/x_scent22" target="_blank" class="text-dark fs-5 social-hover"><i class="bi bi-twitter-x"></i></a>
+                        <a href="https://www.tiktok.com/@scent22.ph" target="_blank" class="text-dark fs-5 social-hover"><i class="bi bi-tiktok"></i></a>
+                        <a href="https://ph.pinterest.com/infoscent22/" target="_blank" class="text-dark fs-5 social-hover"><i class="bi bi-pinterest"></i></a>
                         <a href="https://www.facebook.com/scent22" target="_blank" class="text-dark fs-5 social-hover"><i class="bi bi-facebook"></i></a>
                     </div>
                 </div>

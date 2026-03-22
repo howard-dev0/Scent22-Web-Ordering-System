@@ -148,9 +148,9 @@ if ($current_sort === 'recommended') {
                                 <div class="card product-card h-100 p-3">
 
                                     <?php if ($is_featured): ?>
-                                        <span class="badge bg-dark text-white border sale-badge position-absolute rounded-0 tracking-wide">FEATURED</span>
+                                        <span class="badge bg-warning text-black border sale-badge position-absolute rounded-0 tracking-wide">FEATURED</span>
                                     <?php elseif ($is_recommended): ?>
-                                        <span class="badge bg-secondary text-white border sale-badge position-absolute rounded-0 tracking-wide">RECOMMENDED</span>
+                                        <span class="badge bg-dark text-white border sale-badge position-absolute rounded-0 tracking-wide">RECOMMENDED</span>
                                     <?php endif; ?>
 
                                     <div class="text-center mb-3 p-4 bg-light" style="height: 250px; border-radius: 4px;">
@@ -195,159 +195,21 @@ if ($current_sort === 'recommended') {
     </div>
 </main>
 
-<script>
-    function updateSort(sortValue) {
-        const urlParams = new URLSearchParams(window.location.search);
-        urlParams.set('sort', sortValue);
-        window.location.href = window.location.pathname + '?' + urlParams.toString();
-    }
-</script>
-
-
-
-<style>
-    /* Animation classes for the flying image and cart bump */
-    .flying-img {
-        position: fixed;
-        z-index: 9999;
-        transition: all 0.8s cubic-bezier(0.25, 1, 0.5, 1);
-        border-radius: 50%;
-        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
-        pointer-events: none;
-    }
-
-    .cart-bump {
-        transform: scale(1.3);
-        transition: transform 0.2s ease-out;
-        color: #d1b054 !important;
-        /* flashes gold */
-    }
-</style>
-
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-
-                const cartForms = document.querySelectorAll('.add-to-cart-form');
-                const cartIcon = document.getElementById('cart-icon');
-                const cartBadge = document.getElementById('cart-badge');
-
-                cartForms.forEach(form => {
-                    form.addEventListener('submit', function(e) {
-                        e.preventDefault(); // Stop the page from reloading!
-
-                        const submitBtn = this.querySelector('button');
-                        const originalText = submitBtn.innerText;
-                        submitBtn.innerText = 'Adding...';
-                        submitBtn.disabled = true;
-
-                        // 1. Send data to background (AJAX)
-                        const formData = new FormData(this);
-                        formData.append('ajax', '1');
-
-                        fetch('api/cart.php', {
-                                method: 'POST',
-                                body: formData
-                            })
-                            .then(response => response.json())
-                            .then(data => {
-
-                                // 1. FORCED REDIRECT LOGIC
-                                if (data.status === 'unauthorized') {
-                                    console.log("Unauthorized detected. Showing panel...");
-
-                                    // Show the Bootstrap Offcanvas
-                                    authOffcanvas.show();
-
-                                    // Force the redirect after 2.5 seconds
-                                    setTimeout(function() {
-                                        console.log("Redirecting now...");
-                                        window.location.assign('login.php'); // .assign is often more reliable than .href
-                                    }, 2500);
-
-                                    return; // Exit the script
-                                }
-
-                                // 2. SUCCESS LOGIC
-                                if (data.status === 'success') {
-                                    const productCard = this.closest('.product-card');
-                                    const productImg = productCard.querySelector('img');
-                                    flyToCart(productImg, cartIcon);
-
-                                    setTimeout(() => {
-                                        if (cartBadge) {
-                                            cartBadge.innerText = data.total_items;
-                                            cartBadge.style.display = 'inline-block';
-                                        }
-
-                                        const dropdowns = document.querySelectorAll('.cart-dropdown-menu');
-                                        if (data.dropdown_html) {
-                                            dropdowns.forEach(menu => {
-                                                menu.innerHTML = data.dropdown_html;
-                                            });
-                                        }
-                                        showToast(data.message, 'success');
-                                    }, 800);
-                                } else {
-                                    showToast(data.message, 'error');
-                                }
-                            })
-                    });
-
-                    // The Magic Animation Function
-                    function flyToCart(imgElement, targetElement) {
-                        if (!imgElement || !targetElement) return;
-
-                        // Get starting and ending coordinates
-                        const startRect = imgElement.getBoundingClientRect();
-                        const endRect = targetElement.getBoundingClientRect();
-
-                        // Create a clone of the image
-                        const clone = imgElement.cloneNode(true);
-                        clone.classList.add('flying-img');
-
-                        // Set initial starting position
-                        clone.style.top = startRect.top + 'px';
-                        clone.style.left = startRect.left + 'px';
-                        clone.style.width = startRect.width + 'px';
-                        clone.style.height = startRect.height + 'px';
-                        document.body.appendChild(clone);
-
-                        // Force browser to register the starting position before moving it
-                        clone.getBoundingClientRect();
-
-                        // Move it to the cart and shrink it
-                        clone.style.top = (endRect.top + (endRect.height / 2) - 10) + 'px';
-                        clone.style.left = (endRect.left + (endRect.width / 2) - 10) + 'px';
-                        clone.style.width = '20px';
-                        clone.style.height = '20px';
-                        clone.style.opacity = '0.2';
-
-                        // Clean up and bump the cart icon after animation finishes
-                        setTimeout(() => {
-                            clone.remove();
-                            targetElement.classList.add('cart-bump');
-                            setTimeout(() => targetElement.classList.remove('cart-bump'), 200);
-                        }, 800);
-                    }
-                });
-</script>
-
-
-<div id="toast-container" class="position-fixed bottom-0 end-0 p-4" style="z-index: 1055; display: flex; flex-direction: column; gap: 10px;"></div>
-
 <div id="toast-container" class="position-fixed bottom-0 end-0 p-4" style="z-index: 1055; display: flex; flex-direction: column; gap: 10px;"></div>
 
 <style>
-    /* CSS for Flying Animation */
+    /* CSS for Flying Animation - HARDWARE ACCELERATED & PROPORTION-FIXED */
     .flying-img {
         position: fixed;
+        top: 0;
+        left: 0;
         z-index: 9999;
-        transition: all 0.8s cubic-bezier(0.25, 1, 0.5, 1);
-        border-radius: 50%;
-        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.8s ease-in;
         pointer-events: none !important;
-        /* Forces mouse to ignore the stuck image just in case */
-        object-fit: cover;
+        object-fit: contain;
+        /* Keeps the perfume bottle shape perfect */
+        background-color: transparent;
+        will-change: transform, opacity;
     }
 
     .cart-bump {
@@ -385,6 +247,12 @@ if ($current_sort === 'recommended') {
 </style>
 
 <script>
+    function updateSort(sortValue) {
+        const urlParams = new URLSearchParams(window.location.search);
+        urlParams.set('sort', sortValue);
+        window.location.href = window.location.pathname + '?' + urlParams.toString();
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
 
         if (window.scent22ShopCartInitialized) return;
@@ -396,32 +264,6 @@ if ($current_sort === 'recommended') {
         const toastContainer = document.getElementById('toast-container');
 
         // --- NEW: INJECT THE SLIDING AUTH PANEL (OFFCANVAS) ---
-        // This creates the HTML for the panel that slides from the right
-        const authPanelHTML = `
-    <div class="offcanvas offcanvas-end shadow" tabindex="-1" id="authOffcanvas" aria-labelledby="authOffcanvasLabel" style="border-left: none;">
-      <div class="offcanvas-header border-bottom bg-light">
-        <h6 class="offcanvas-title fw-bold text-uppercase tracking-wide" id="authOffcanvasLabel" style="font-family: 'Cinzel', serif;">Authentication</h6>
-        <button type="button" class="btn-close shadow-none" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-      </div>
-      <div class="offcanvas-body d-flex flex-column justify-content-center align-items-center text-center p-5">
-        <i class="bi bi-person-lock text-dark mb-4" style="font-size: 4rem; opacity: 0.8;"></i>
-        <h5 class="fw-bold text-uppercase tracking-wide mb-3" style="font-family: 'Cinzel', serif;">Sign In Required</h5>
-        <p class="text-muted small mb-5">You must be logged into a client account to add artisanal fragrances to your bag.</p>
-        
-        <div class="mt-auto w-100">
-            <div class="d-flex align-items-center justify-content-center mb-3 text-muted small tracking-wide text-uppercase">
-                <div class="spinner-border spinner-border-sm me-2" role="status"></div>
-                Redirecting to secure login...
-            </div>
-            <a href="login.php" class="btn btn-dark w-100 rounded-0 text-uppercase tracking-wide py-3 fw-bold">Sign In Now</a>
-        </div>
-      </div>
-    </div>`;
-
-        // Append it to the body
-        document.body.insertAdjacentHTML('beforeend', authPanelHTML);
-        const authOffcanvasElement = document.getElementById('authOffcanvas');
-        const authOffcanvas = new bootstrap.Offcanvas(authOffcanvasElement);
 
         // 1. Handle Form Submission
         cartForms.forEach(form => {
@@ -447,21 +289,16 @@ if ($current_sort === 'recommended') {
                     .then(response => response.json())
                     .then(data => {
 
-                        // THE FIX: TRIGGER THE SLIDING PANEL
                         if (data.status === 'unauthorized') {
-                            // Slide the panel in from the right
-                            authOffcanvas.show();
-
-                            // Wait 2.5 seconds, then direct them to the login page
+                            // UPDATED: Now uses the global variable from footer
+                            if (window.authOffcanvas) window.authOffcanvas.show();
                             setTimeout(() => {
                                 window.location.href = 'login.php';
                             }, 2500);
-
-                            return; // Stop the script here
+                            return;
                         }
 
                         if (data.status === 'success') {
-
                             const productCard = this.closest('.product-card');
                             const productImg = productCard.querySelector('img');
                             flyToCart(productImg, cartIcon);
@@ -497,7 +334,7 @@ if ($current_sort === 'recommended') {
             });
         });
 
-        // 2. The Flying Image Animation
+        // 2. The Flying Image Animation (Hardware Accelerated)
         function flyToCart(imgElement, targetElement) {
             if (!imgElement || !targetElement) return;
 
@@ -507,20 +344,35 @@ if ($current_sort === 'recommended') {
             const clone = imgElement.cloneNode(true);
             clone.classList.add('flying-img');
 
-            clone.style.top = startRect.top + 'px';
-            clone.style.left = startRect.left + 'px';
+            // Set original dimensions
             clone.style.width = startRect.width + 'px';
             clone.style.height = startRect.height + 'px';
+            clone.style.margin = '0'; // Prevent inherited margins from messing up coordinates
+
+            // 1. Initial State (Hardware Accelerated Position)
+            clone.style.transform = `translate(${startRect.left}px, ${startRect.top}px) scale(1)`;
+            clone.style.opacity = '1';
+
             document.body.appendChild(clone);
 
-            clone.getBoundingClientRect();
+            // THE FIX: Force a structural reflow so the browser actually draws the start position
+            void clone.offsetWidth;
 
-            clone.style.top = (endRect.top + (endRect.height / 2) - 15) + 'px';
-            clone.style.left = (endRect.left + (endRect.width / 2) - 15) + 'px';
-            clone.style.width = '30px';
-            clone.style.height = '30px';
-            clone.style.opacity = '0.5';
+            // 2. Calculate scale based on the longest side of the image (prevents overlap)
+            const scaleFactor = 30 / Math.max(startRect.width, startRect.height);
 
+            // Calculate the exact center of the target bag icon
+            const endX = endRect.left + (endRect.width / 2) - (startRect.width / 2);
+            const endY = endRect.top + (endRect.height / 2) - (startRect.height / 2);
+
+            // THE FIX: Use requestAnimationFrame to ensure the transition happens smoothly
+            requestAnimationFrame(() => {
+                // 3. Trigger the smooth transition
+                clone.style.transform = `translate(${endX}px, ${endY-350}px) scale(${scaleFactor})`;
+                clone.style.opacity = '0.1';
+            });
+
+            // 4. Clean up and bump the cart icon after animation finishes
             setTimeout(() => {
                 if (document.body.contains(clone)) clone.remove();
                 targetElement.classList.add('cart-bump');
@@ -546,13 +398,6 @@ if ($current_sort === 'recommended') {
             }, 3000);
         }
     });
-
-    function updateSort(sortValue) {
-        const urlParams = new URLSearchParams(window.location.search);
-        urlParams.set('sort', sortValue);
-        window.location.href = window.location.pathname + '?' + urlParams.toString();
-    }
 </script>
-
 
 <?php require_once('includes/footer.php'); ?>

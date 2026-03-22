@@ -12,9 +12,9 @@ if (!isset($allowed_roles)) {
 // 3. Check if the user is NOT logged in
 if (!isset($_SESSION['user_id']) || !isset($_SESSION['role'])) {
     
-    // Smart Redirect: If the page was meant for staff, send them to staff login.
-    if (in_array('superadmin', $allowed_roles) || in_array('admin', $allowed_roles)) {
-        header("Location: ../staff_login.php");
+    // Smart Redirect: If the page was meant for staff, send them to the admin login.
+    if (in_array('super_admin', $allowed_roles) || in_array('admin', $allowed_roles)) {
+        header("Location: ../admin/login.php");
     } else {
         header("Location: ../login.php");
     }
@@ -24,11 +24,11 @@ if (!isset($_SESSION['user_id']) || !isset($_SESSION['role'])) {
 // 4. Check if the logged-in user has the correct role for this specific page
 if (!in_array($_SESSION['role'], $allowed_roles)) {
     
-    // Unauthorized Access. Send them back to their respective dashboards.
-    if ($_SESSION['role'] === 'superadmin') {
-        header("Location: ../master_control/index.php");
+    // Unauthorized Access. Send them back to their respective correct dashboards.
+    if ($_SESSION['role'] === 'super_admin') {
+        header("Location: ../superadmin/index.php");
     } elseif ($_SESSION['role'] === 'admin') {
-        header("Location: ../admin/dashboard.php");
+        header("Location: ../admin/index.php");
     } else {
         // Customers get sent back to the storefront
         header("Location: ../index.php"); 
